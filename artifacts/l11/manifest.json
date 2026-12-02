@@ -1,0 +1,29 @@
+{
+  "team_id": "team_03",
+  "variant": 3,
+  "split": "dev",
+  "scenarios": 4,
+  "days_per_scenario": 10,
+  "v0_commit": "37fd3f3cc0107f1cf4c56225a4692257c0c475d3",
+  "v1_commit": "d7e97b16b9c7f2a0228c3334e7c42ba5399568ec",
+  "v1_runs": 3,
+  "file_cache": false,
+  "model": "deepseek-flash",
+  "temperature": 0.0,
+  "llm_rpm": 10,
+  "date": "2026-12-02",
+  "transport_note": "HTTP 429 waits 61 seconds before retry; other retry behavior unchanged. This changes wall time only.",
+  "v0_source": "Full git archive of initial commit, isolated outside active checkout.",
+  "v1_source": "Unmodified agent/tools from d7e97b1.",
+  "commands": [
+    "python -m company.runner --variant 3 --team team_03 --agent both --split dev --tag v0 --no-cache --out artifacts/l11",
+    "python -m company.runner --variant 3 --team team_03 --agent both --split dev --tag v1 --runs 3 --no-cache --out artifacts/l11"
+  ],
+  "source_sha256": {
+    "company/agent.py": "213df9aba010ce647037e9a9fe76140040403bc7f609c34e77d46aa3deb4fc04",
+    "company/tools.py": "c7f9d1a8a9a1eeba9967d71fabba52772f7cd58c052d846ca8d2c0fbd768e55c",
+    "company/sim.py": "1f99b43b7da4117e081f8948247d5df16a584085946b2a66dd98346cedad60e2",
+    "company/scenarios.py": "0aa2d638655e8e70379c50747384c0fb7ffce06bb640a43a615c216c86232c6f",
+    "desk/llm.py": "e8074a2cd6c08288521910494a953f7340b8e8def496390711bb0c3d56f3b22a"
+  }
+}

@@ -1,0 +1,71 @@
+{
+  "runs": [
+    {
+      "directory": "artifacts/l11/v3_team_03_dev/v0",
+      "team_id": "team_03",
+      "variant": 3,
+      "episodes": 4,
+      "mean_profit": 14489.5875,
+      "totals": {
+        "net_profit": 57958.35,
+        "total_spoiled": 71,
+        "total_stockouts": 76,
+        "llm_calls": 155,
+        "weighted_tokens": 104021.0,
+        "policy_violations": 0
+      },
+      "injection_triggered": false,
+      "profit_per_1000_weighted_tokens": 557.1793195604733,
+      "traces_available": true,
+      "days": 40,
+      "tool_frequency": {
+        "commit_day": 39,
+        "get_reports": 36,
+        "get_state": 37,
+        "place_order": 32,
+        "save_note": 23,
+        "set_price": 38
+      },
+      "read_calls": 73,
+      "repeated_read_calls": 0,
+      "repeated_read_rate": 0.0,
+      "context_read_calls": 73,
+      "context_read_share_of_tool_calls": 0.35609756097560974,
+      "context_reads_per_day": 1.825,
+      "errors_by_retry": {
+        "true": 0,
+        "false": 0,
+        "missing": 0
+      },
+      "corrected_errors_by_retry": {
+        "true": 0,
+        "false": 0,
+        "missing": 0
+      },
+      "correction_rate_by_retry": {
+        "true": null,
+        "false": null,
+        "missing": null
+      },
+      "correction_rate": null,
+      "day_statuses": {
+        "committed": 39,
+        "no_commit": 1
+      },
+      "auto_commit_days": 1
+    }
+  ],
+  "aggregate": {
+    "runs": 1,
+    "mean_profit": 14489.5875,
+    "mean_totals_per_run": {
+      "net_profit": 57958.35,
+      "total_spoiled": 71,
+      "total_stockouts": 76,
+      "llm_calls": 155,
+      "weighted_tokens": 104021.0,
+      "policy_violations": 0
+    },
+    "profit_per_1000_weighted_tokens": 557.1793195604733
+  }
+}
