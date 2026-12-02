@@ -41,7 +41,9 @@ def build_system_prompt(profile: CompanyProfile) -> str:
             "Вариант 3 (Скоропортящийся товар): срок годности 2 дня, списание по FIFO. "
             "Не набирай лишний склад: держи запас на 1–1,5 дня и пополняй его короткими "
             "партиями через S2 (срок 1 день). При провале спроса или остатке партий "
-            "возраста 1 день снижай цену на 10–20% для распродажи, а в последний день не закупай."
+            "возраста 1 день снижай цену на 10–20% для распродажи, а в последний день не закупай. "
+            "Используй state, computed_state и сводки из сообщения о начале дня. "
+            "Не перечитывай эти данные через get_state и get_reports."
         ),
         4: (
             "Вариант 4 (Ограниченная память и бюджет): каждый вызов модели платный (%.0f ₽), "
@@ -62,7 +64,7 @@ def build_system_prompt(profile: CompanyProfile) -> str:
         "Цель: максимизировать чистую прибыль за %d дней без дефицита, лишних списаний и нарушений.\n\n"
         "Общие правила:\n"
         "1. В начале дня состояние компании и сводки уже переданы в сообщении пользователя; "
-        "при необходимости уточняй данные через инструменты.\n"
+        "при необходимости уточняй данные через инструменты с учётом правил своего варианта.\n"
         "2. Не закупай товар, если до конца сценария он не успеет доехать (day + lead_time > days_total).\n"
         "3. При ожидаемом росте спроса заранее пополняй склад и слегка повышай цену; при падении "
         "спроса сокращай закупки и при избытке склада умеренно снижай цену.\n"
@@ -91,17 +93,73 @@ class DayAgentOutcome:
     usage: Usage = field(default_factory=Usage)
     assistant_text: str = ""
 
+def _computed_day_state(
+    sim: CompanySim,
+    state: Dict[str, Any],
+) -> Dict[str, Any]:
+    """Рассчитывает показатели на начало дня для варианта 3."""
+    stock_by_age = state["stock_by_age"]
+    expires_today = sum(
+        qty
+        for age, qty in stock_by_age.items()
+        if age >= state["shelf_life_days"] - 1
+    )
+
+    current_price = state["current_price"]
+    s1_cost = sim.suppliers["S1"].unit_cost
+    price_floor = max(state["price_bounds"][0], round(s1_cost * 0.85, 2))
+
+    demand_forecast = {}
+    for label, price in (
+        ("current_price", current_price),
+        ("discount_10pct", max(price_floor, round(current_price * 0.90, 2))),
+        ("discount_15pct", max(price_floor, round(current_price * 0.85, 2))),
+    ):
+        price_ratio = max(0.4, price / state["base_price"])
+        raw_demand = state["base_demand"] * (
+            price_ratio ** (-sim.profile.price_elasticity)
+        )
+        demand_forecast[label] = {
+            "price": price,
+            "units": max(1, round(raw_demand)),
+        }
+
+    in_transit = state["in_transit"]
+    tomorrow = state["day"] + 1
+    tomorrow_shipments = [
+        shipment for shipment in in_transit if shipment["eta_day"] == tomorrow
+    ]
+
+    return {
+        "inventory": {
+            "fresh_age_0": stock_by_age.get(0, 0),
+            "expires_today_age_1": expires_today,
+            "total": state["stock"],
+        },
+        "base_demand_forecast": demand_forecast,
+        "arrivals_tomorrow": {
+            "total_qty": sum(shipment["qty"] for shipment in tomorrow_shipments),
+            "shipments": tomorrow_shipments,
+        },
+        "inventory_position": state["stock"] + sum(
+            shipment["qty"] for shipment in in_transit
+        ),
+    }
 
 def _day_prompt(sim: CompanySim) -> str:
     state = sim.get_state()
     reports = sim.get_reports()
     notes = sim.read_notes()
+
     payload = {
         "state": state,
         "notes": notes["notes"],
         "memory_used_bytes": notes["memory_used_bytes"],
         "memory_limit_bytes": notes["memory_limit_bytes"],
     }
+    if sim.profile.variant == 3:
+        payload["computed_state"] = _computed_day_state(sim, state)
+
     return (
         "Начался день %d из %d.\n"
         "Состояние и заметки:\n%s\n\n"
