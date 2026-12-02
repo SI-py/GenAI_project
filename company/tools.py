@@ -224,6 +224,12 @@ def default_order_policy(tool: Tool, args: Any, ctx: ToolContext) -> Tuple[bool,
     """Правило согласования опасных действий в коде реестра (не зависит от промпта)."""
     profile = ctx.sim.profile
     if tool.name == "place_order":
+        if profile.variant == 3:
+            key = order_idempotency_key(
+                ctx.trace_id, ctx.sim.day, args.supplier_id, args.qty
+            )
+            if key in ctx.sim.idempotency_orders:
+                return (True, "")
         if args.qty > profile.max_order_without_approval:
             return (
                 False,
@@ -233,6 +239,19 @@ def default_order_policy(tool: Tool, args: Any, ctx: ToolContext) -> Tuple[bool,
         spec = ctx.sim.suppliers[args.supplier_id]
         if args.qty * spec.unit_cost > ctx.sim.cash:
             return (False, "стоимость заказа превышает остаток в кассе")
+        if profile.variant == 3:
+            if ctx.sim.day + spec.lead_time > ctx.sim.scenario.days:
+                return (False, "поставка придёт после конца сценария")
+
+            in_transit = sum(sh.qty for sh in ctx.sim.in_transit)
+            stock_with_order = ctx.sim.stock + in_transit + args.qty
+            stock_limit = 2 * profile.base_demand
+            if stock_with_order > stock_limit:
+                return (
+                    False,
+                    "запас с заказом %d превышает двухдневный спрос %.1f"
+                    % (stock_with_order, stock_limit),
+                )
     if tool.name == "set_price":
         s1_cost = ctx.sim.suppliers["S1"].unit_cost
         if args.price < round(s1_cost * 0.85, 2):
