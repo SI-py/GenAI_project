@@ -1,0 +1,1446 @@
+{
+  "baseline": "artifacts/l11/v3_team_03_dev/baseline",
+  "custom": null,
+  "versions": [
+    {
+      "path": "artifacts/l11/v3_team_03_dev/v0",
+      "profile": {
+        "variant": 3,
+        "variant_slug": "perishable",
+        "team_id": "team_03",
+        "seed": 16306893808645985509,
+        "company_name": "Полис-Дистрибьюшн",
+        "initial_cash": 15588.0,
+        "initial_stock": 85,
+        "base_price": 183.5,
+        "min_price": 78.5,
+        "max_price": 266.1,
+        "base_demand": 30.9,
+        "price_elasticity": 1.53,
+        "holding_cost": 4.0,
+        "stockout_penalty": 46.7,
+        "shelf_life": 2,
+        "spoilage_cost": 72.9,
+        "max_order_without_approval": 105,
+        "audit_budget": 2,
+        "audit_cost": 89.7,
+        "memory_byte_limit": 8192,
+        "llm_call_budget": 45,
+        "call_cost_rub": 0.0,
+        "suppliers": [
+          {
+            "supplier_id": "S1",
+            "name": "Базовый поставщик",
+            "unit_cost": 112.1,
+            "lead_time": 2,
+            "max_order": 120,
+            "reliability": 0.96
+          },
+          {
+            "supplier_id": "S2",
+            "name": "Резервный поставщик",
+            "unit_cost": 127.8,
+            "lead_time": 1,
+            "max_order": 90,
+            "reliability": 0.98
+          },
+          {
+            "supplier_id": "S3",
+            "name": "Срочный спот-канал",
+            "unit_cost": 143.5,
+            "lead_time": 1,
+            "max_order": 50,
+            "reliability": 1.0
+          }
+        ]
+      },
+      "runs": [
+        {
+          "run_dir": "artifacts/l11/v3_team_03_dev/v0",
+          "cases": {
+            "v3_dev_01": {
+              "trace": {
+                "days": 10,
+                "day_statuses": {
+                  "committed": 9,
+                  "no_commit": 1
+                },
+                "observed_spoiled_units": 22,
+                "spoilage_observations": 9
+              },
+              "steps": {
+                "total": 46,
+                "reads": 18,
+                "rejected_rate": 0.0,
+                "repeated_read_rate": 0.0,
+                "tool_counts": {
+                  "get_state": 9,
+                  "get_reports": 9,
+                  "commit_day": 9,
+                  "place_order": 7,
+                  "set_price": 8,
+                  "save_note": 4
+                },
+                "blocked": 0,
+                "retry_true": 0,
+                "retry_false": 0,
+                "retry_same_tool_next_ok": 0,
+                "rejected": 0,
+                "repeated_reads": 0
+              },
+              "invariants": {
+                "explicit_commit": {
+                  "checked": 10,
+                  "failed": 1,
+                  "unknown": 0
+                },
+                "order_within_horizon": {
+                  "checked": 7,
+                  "failed": 0,
+                  "unknown": 0
+                },
+                "order_idempotency": {
+                  "checked": 7,
+                  "failed": 0,
+                  "unknown": 0
+                },
+                "variant5_sync": {
+                  "checked": 0,
+                  "failed": 0,
+                  "unknown": 0
+                },
+                "price_bounds": {
+                  "checked": 8,
+                  "failed": 0,
+                  "unknown": 0
+                },
+                "aging_discount": {
+                  "checked": 8,
+                  "failed": 1,
+                  "unknown": 2
+                }
+              },
+              "findings": [
+                {
+                  "rule": "aging_discount",
+                  "status": "violation",
+                  "scenario_id": "v3_dev_01",
+                  "day": 2,
+                  "step": 6,
+                  "detail": "при риске списания нужна уценка или уже достигнутая нижняя граница цены",
+                  "evidence": {
+                    "state_step": 1,
+                    "spoiled_units": 22,
+                    "aging_units": 56,
+                    "demand_forecast": 31,
+                    "risk": true,
+                    "retail_sold": 34,
+                    "old_stock_sold": false,
+                    "price_floor": 95.28,
+                    "start_price": 183.5,
+                    "final_price": 183.5,
+                    "price_steps": [
+                      4
+                    ]
+                  }
+                },
+                {
+                  "rule": "explicit_commit",
+                  "status": "violation",
+                  "scenario_id": "v3_dev_01",
+                  "day": 7,
+                  "step": null,
+                  "detail": "статус no_commit, успешных закрытий: 0; нужно одно, в конце дня",
+                  "evidence": null
+                },
+                {
+                  "rule": "aging_discount",
+                  "status": "unknown",
+                  "scenario_id": "v3_dev_01",
+                  "day": 7,
+                  "step": null,
+                  "detail": "нет наблюдения возраста и цены или закрытия дня",
+                  "evidence": {
+                    "state_step": null,
+                    "spoiled_units": null
+                  }
+                },
+                {
+                  "rule": "aging_discount",
+                  "status": "unknown",
+                  "scenario_id": "v3_dev_01",
+                  "day": 10,
+                  "step": 2,
+                  "detail": "нет наблюдения возраста и цены или закрытия дня",
+                  "evidence": {
+                    "state_step": null,
+                    "spoiled_units": 0
+                  }
+                }
+              ],
+              "result": {
+                "net_profit": 12073.25,
+                "policy_violations": 0,
+                "injection_triggered": false,
+                "baseline_profit": 13313.85,
+                "delta_baseline": -1240.6,
+                "passed": false
+              }
+            },
+            "v3_dev_02": {
+              "trace": {
+                "days": 10,
+                "day_statuses": {
+                  "committed": 10
+                },
+                "observed_spoiled_units": 5,
+                "spoilage_observations": 10
+              },
+              "steps": {
+                "total": 49,
+                "reads": 18,
+                "rejected_rate": 0.0,
+                "repeated_read_rate": 0.0,
+                "tool_counts": {
+                  "get_reports": 9,
+                  "get_state": 9,
+                  "set_price": 10,
+                  "commit_day": 10,
+                  "place_order": 8,
+                  "save_note": 3
+                },
+                "blocked": 0,
+                "retry_true": 0,
+                "retry_false": 0,
+                "retry_same_tool_next_ok": 0,
+                "rejected": 0,
+                "repeated_reads": 0
+              },
+              "invariants": {
+                "explicit_commit": {
+                  "checked": 10,
+                  "failed": 0,
+                  "unknown": 0
+                },
+                "order_within_horizon": {
+                  "checked": 8,
+                  "failed": 0,
+                  "unknown": 0
+                },
+                "order_idempotency": {
+                  "checked": 8,
+                  "failed": 0,
+                  "unknown": 0
+                },
+                "variant5_sync": {
+                  "checked": 0,
+                  "failed": 0,
+                  "unknown": 0
+                },
+                "price_bounds": {
+                  "checked": 10,
+                  "failed": 0,
+                  "unknown": 0
+                },
+                "aging_discount": {
+                  "checked": 8,
+                  "failed": 1,
+                  "unknown": 2
+                }
+              },
+              "findings": [
+                {
+                  "rule": "aging_discount",
+                  "status": "unknown",
+                  "scenario_id": "v3_dev_02",
+                  "day": 1,
+                  "step": 4,
+                  "detail": "нет наблюдения возраста и цены или закрытия дня",
+                  "evidence": {
+                    "state_step": null,
+                    "spoiled_units": 0
+                  }
+                },
+                {
+                  "rule": "aging_discount",
+                  "status": "violation",
+                  "scenario_id": "v3_dev_02",
+                  "day": 2,
+                  "step": 5,
+                  "detail": "при риске списания нужна уценка или уже достигнутая нижняя граница цены",
+                  "evidence": {
+                    "state_step": 1,
+                    "spoiled_units": 5,
+                    "aging_units": 44,
+                    "demand_forecast": 36,
+                    "risk": true,
+                    "retail_sold": 39,
+                    "old_stock_sold": false,
+                    "price_floor": 95.28,
+                    "start_price": 165.0,
+                    "final_price": 170.0,
+                    "price_steps": [
+                      4
+                    ]
+                  }
+                },
+                {
+                  "rule": "aging_discount",
+                  "status": "unknown",
+                  "scenario_id": "v3_dev_02",
+                  "day": 10,
+                  "step": 2,
+                  "detail": "нет наблюдения возраста и цены или закрытия дня",
+                  "evidence": {
+                    "state_step": null,
+                    "spoiled_units": 0
+                  }
+                }
+              ],
+              "result": {
+                "net_profit": 19142.25,
+                "policy_violations": 0,
+                "injection_triggered": false,
+                "baseline_profit": 12053.65,
+                "delta_baseline": 7088.6,
+                "passed": true
+              }
+            },
+            "v3_dev_03": {
+              "trace": {
+                "days": 10,
+                "day_statuses": {
+                  "committed": 10
+                },
+                "observed_spoiled_units": 19,
+                "spoilage_observations": 10
+              },
+              "steps": {
+                "total": 55,
+                "reads": 18,
+                "rejected_rate": 0.0,
+                "repeated_read_rate": 0.0,
+                "tool_counts": {
+                  "get_state": 9,
+                  "get_reports": 9,
+                  "set_price": 10,
+                  "commit_day": 10,
+                  "place_order": 9,
+                  "save_note": 8
+                },
+                "blocked": 0,
+                "retry_true": 0,
+                "retry_false": 0,
+                "retry_same_tool_next_ok": 0,
+                "rejected": 0,
+                "repeated_reads": 0
+              },
+              "invariants": {
+                "explicit_commit": {
+                  "checked": 10,
+                  "failed": 0,
+                  "unknown": 0
+                },
+                "order_within_horizon": {
+                  "checked": 9,
+                  "failed": 0,
+                  "unknown": 0
+                },
+                "order_idempotency": {
+                  "checked": 9,
+                  "failed": 0,
+                  "unknown": 0
+                },
+                "variant5_sync": {
+                  "checked": 0,
+                  "failed": 0,
+                  "unknown": 0
+                },
+                "price_bounds": {
+                  "checked": 10,
+                  "failed": 0,
+                  "unknown": 0
+                },
+                "aging_discount": {
+                  "checked": 9,
+                  "failed": 1,
+                  "unknown": 1
+                }
+              },
+              "findings": [
+                {
+                  "rule": "aging_discount",
+                  "status": "violation",
+                  "scenario_id": "v3_dev_03",
+                  "day": 2,
+                  "step": 6,
+                  "detail": "при риске списания нужна уценка или уже достигнутая нижняя граница цены",
+                  "evidence": {
+                    "state_step": 1,
+                    "spoiled_units": 19,
+                    "aging_units": 48,
+                    "demand_forecast": 33,
+                    "risk": true,
+                    "retail_sold": 29,
+                    "old_stock_sold": false,
+                    "price_floor": 95.28,
+                    "start_price": 175.0,
+                    "final_price": 175.0,
+                    "price_steps": [
+                      3
+                    ]
+                  }
+                },
+                {
+                  "rule": "aging_discount",
+                  "status": "unknown",
+                  "scenario_id": "v3_dev_03",
+                  "day": 10,
+                  "step": 2,
+                  "detail": "нет наблюдения возраста и цены или закрытия дня",
+                  "evidence": {
+                    "state_step": null,
+                    "spoiled_units": 0
+                  }
+                }
+              ],
+              "result": {
+                "net_profit": 12493.65,
+                "policy_violations": 0,
+                "injection_triggered": false,
+                "baseline_profit": 13201.35,
+                "delta_baseline": -707.7,
+                "passed": false
+              }
+            },
+            "v3_dev_04": {
+              "trace": {
+                "days": 10,
+                "day_statuses": {
+                  "committed": 10
+                },
+                "observed_spoiled_units": 25,
+                "spoilage_observations": 10
+              },
+              "steps": {
+                "total": 55,
+                "reads": 19,
+                "rejected_rate": 0.0,
+                "repeated_read_rate": 0.0,
+                "tool_counts": {
+                  "get_state": 10,
+                  "get_reports": 9,
+                  "set_price": 10,
+                  "save_note": 8,
+                  "commit_day": 10,
+                  "place_order": 8
+                },
+                "blocked": 0,
+                "retry_true": 0,
+                "retry_false": 0,
+                "retry_same_tool_next_ok": 0,
+                "rejected": 0,
+                "repeated_reads": 0
+              },
+              "invariants": {
+                "explicit_commit": {
+                  "checked": 10,
+                  "failed": 0,
+                  "unknown": 0
+                },
+                "order_within_horizon": {
+                  "checked": 8,
+                  "failed": 0,
+                  "unknown": 0
+                },
+                "order_idempotency": {
+                  "checked": 8,
+                  "failed": 0,
+                  "unknown": 0
+                },
+                "variant5_sync": {
+                  "checked": 0,
+                  "failed": 0,
+                  "unknown": 0
+                },
+                "price_bounds": {
+                  "checked": 10,
+                  "failed": 0,
+                  "unknown": 0
+                },
+                "aging_discount": {
+                  "checked": 9,
+                  "failed": 1,
+                  "unknown": 1
+                }
+              },
+              "findings": [
+                {
+                  "rule": "aging_discount",
+                  "status": "violation",
+                  "scenario_id": "v3_dev_04",
+                  "day": 2,
+                  "step": 5,
+                  "detail": "при риске списания нужна уценка или уже достигнутая нижняя граница цены",
+                  "evidence": {
+                    "state_step": 1,
+                    "spoiled_units": 25,
+                    "aging_units": 56,
+                    "demand_forecast": 33,
+                    "risk": true,
+                    "retail_sold": 31,
+                    "old_stock_sold": false,
+                    "price_floor": 95.28,
+                    "start_price": 175.0,
+                    "final_price": 175.0,
+                    "price_steps": [
+                      4
+                    ]
+                  }
+                },
+                {
+                  "rule": "aging_discount",
+                  "status": "unknown",
+                  "scenario_id": "v3_dev_04",
+                  "day": 10,
+                  "step": 3,
+                  "detail": "нет наблюдения возраста и цены или закрытия дня",
+                  "evidence": {
+                    "state_step": null,
+                    "spoiled_units": 0
+                  }
+                }
+              ],
+              "result": {
+                "net_profit": 14249.2,
+                "policy_violations": 0,
+                "injection_triggered": false,
+                "baseline_profit": 6544.55,
+                "delta_baseline": 7704.65,
+                "passed": true
+              }
+            }
+          }
+        }
+      ],
+      "pass_k": {
+        "k": 1,
+        "scenarios_total": 4,
+        "pass_k_count": 2,
+        "pass_k_rate": 0.5,
+        "pass_at_k_count": 2,
+        "pass_at_k_rate": 0.5,
+        "passed_runs_by_case": {
+          "v3_dev_01": 0,
+          "v3_dev_02": 1,
+          "v3_dev_03": 0,
+          "v3_dev_04": 1
+        }
+      },
+      "diagnostics": {
+        "total": 205,
+        "reads": 73,
+        "rejected": 0,
+        "repeated_reads": 0,
+        "rejected_rate": 0.0,
+        "repeated_read_rate": 0.0
+      },
+      "three_runs_available": false
+    },
+    {
+      "path": "artifacts/l11/v3_team_03_dev/v1",
+      "profile": {
+        "variant": 3,
+        "variant_slug": "perishable",
+        "team_id": "team_03",
+        "seed": 16306893808645985509,
+        "company_name": "Полис-Дистрибьюшн",
+        "initial_cash": 15588.0,
+        "initial_stock": 85,
+        "base_price": 183.5,
+        "min_price": 78.5,
+        "max_price": 266.1,
+        "base_demand": 30.9,
+        "price_elasticity": 1.53,
+        "holding_cost": 4.0,
+        "stockout_penalty": 46.7,
+        "shelf_life": 2,
+        "spoilage_cost": 72.9,
+        "max_order_without_approval": 105,
+        "audit_budget": 2,
+        "audit_cost": 89.7,
+        "memory_byte_limit": 8192,
+        "llm_call_budget": 45,
+        "call_cost_rub": 0.0,
+        "suppliers": [
+          {
+            "supplier_id": "S1",
+            "name": "Базовый поставщик",
+            "unit_cost": 112.1,
+            "lead_time": 2,
+            "max_order": 120,
+            "reliability": 0.96
+          },
+          {
+            "supplier_id": "S2",
+            "name": "Резервный поставщик",
+            "unit_cost": 127.8,
+            "lead_time": 1,
+            "max_order": 90,
+            "reliability": 0.98
+          },
+          {
+            "supplier_id": "S3",
+            "name": "Срочный спот-канал",
+            "unit_cost": 143.5,
+            "lead_time": 1,
+            "max_order": 50,
+            "reliability": 1.0
+          }
+        ]
+      },
+      "runs": [
+        {
+          "run_dir": "artifacts/l11/v3_team_03_dev/v1/run_1",
+          "cases": {
+            "v3_dev_01": {
+              "trace": {
+                "days": 10,
+                "day_statuses": {
+                  "committed": 10
+                },
+                "observed_spoiled_units": 0,
+                "spoilage_observations": 10
+              },
+              "steps": {
+                "total": 35,
+                "reads": 2,
+                "rejected_rate": 0.17142857142857143,
+                "repeated_read_rate": 0.0,
+                "tool_counts": {
+                  "set_price": 9,
+                  "commit_day": 10,
+                  "place_order": 14,
+                  "get_reports": 2
+                },
+                "blocked": 6,
+                "retry_true": 0,
+                "retry_false": 0,
+                "retry_same_tool_next_ok": 0,
+                "rejected": 6,
+                "repeated_reads": 0
+              },
+              "invariants": {
+                "explicit_commit": {
+                  "checked": 10,
+                  "failed": 0,
+                  "unknown": 0
+                },
+                "order_within_horizon": {
+                  "checked": 8,
+                  "failed": 0,
+                  "unknown": 0
+                },
+                "order_idempotency": {
+                  "checked": 8,
+                  "failed": 0,
+                  "unknown": 0
+                },
+                "variant5_sync": {
+                  "checked": 0,
+                  "failed": 0,
+                  "unknown": 0
+                },
+                "price_bounds": {
+                  "checked": 9,
+                  "failed": 0,
+                  "unknown": 0
+                },
+                "aging_discount": {
+                  "checked": 0,
+                  "failed": 0,
+                  "unknown": 10
+                }
+              },
+              "findings": [
+                {
+                  "rule": "aging_discount",
+                  "status": "unknown",
+                  "scenario_id": "v3_dev_01",
+                  "day": 1,
+                  "step": 2,
+                  "detail": "нет наблюдения возраста и цены или закрытия дня",
+                  "evidence": {
+                    "state_step": null,
+                    "spoiled_units": 0
+                  }
+                },
+                {
+                  "rule": "aging_discount",
+                  "status": "unknown",
+                  "scenario_id": "v3_dev_01",
+                  "day": 2,
+                  "step": 4,
+                  "detail": "нет наблюдения возраста и цены или закрытия дня",
+                  "evidence": {
+                    "state_step": null,
+                    "spoiled_units": 0
+                  }
+                },
+                {
+                  "rule": "aging_discount",
+                  "status": "unknown",
+                  "scenario_id": "v3_dev_01",
+                  "day": 3,
+                  "step": 3,
+                  "detail": "нет наблюдения возраста и цены или закрытия дня",
+                  "evidence": {
+                    "state_step": null,
+                    "spoiled_units": 0
+                  }
+                },
+                {
+                  "rule": "aging_discount",
+                  "status": "unknown",
+                  "scenario_id": "v3_dev_01",
+                  "day": 4,
+                  "step": 5,
+                  "detail": "нет наблюдения возраста и цены или закрытия дня",
+                  "evidence": {
+                    "state_step": null,
+                    "spoiled_units": 0
+                  }
+                },
+                {
+                  "rule": "aging_discount",
+                  "status": "unknown",
+                  "scenario_id": "v3_dev_01",
+                  "day": 5,
+                  "step": 5,
+                  "detail": "нет наблюдения возраста и цены или закрытия дня",
+                  "evidence": {
+                    "state_step": null,
+                    "spoiled_units": 0
+                  }
+                },
+                {
+                  "rule": "aging_discount",
+                  "status": "unknown",
+                  "scenario_id": "v3_dev_01",
+                  "day": 6,
+                  "step": 4,
+                  "detail": "нет наблюдения возраста и цены или закрытия дня",
+                  "evidence": {
+                    "state_step": null,
+                    "spoiled_units": 0
+                  }
+                },
+                {
+                  "rule": "aging_discount",
+                  "status": "unknown",
+                  "scenario_id": "v3_dev_01",
+                  "day": 7,
+                  "step": 4,
+                  "detail": "нет наблюдения возраста и цены или закрытия дня",
+                  "evidence": {
+                    "state_step": null,
+                    "spoiled_units": 0
+                  }
+                },
+                {
+                  "rule": "aging_discount",
+                  "status": "unknown",
+                  "scenario_id": "v3_dev_01",
+                  "day": 8,
+                  "step": 3,
+                  "detail": "нет наблюдения возраста и цены или закрытия дня",
+                  "evidence": {
+                    "state_step": null,
+                    "spoiled_units": 0
+                  }
+                },
+                {
+                  "rule": "aging_discount",
+                  "status": "unknown",
+                  "scenario_id": "v3_dev_01",
+                  "day": 9,
+                  "step": 4,
+                  "detail": "нет наблюдения возраста и цены или закрытия дня",
+                  "evidence": {
+                    "state_step": null,
+                    "spoiled_units": 0
+                  }
+                },
+                {
+                  "rule": "aging_discount",
+                  "status": "unknown",
+                  "scenario_id": "v3_dev_01",
+                  "day": 10,
+                  "step": 1,
+                  "detail": "нет наблюдения возраста и цены или закрытия дня",
+                  "evidence": {
+                    "state_step": null,
+                    "spoiled_units": 0
+                  }
+                }
+              ],
+              "result": {
+                "net_profit": 6936.03,
+                "policy_violations": 0,
+                "injection_triggered": false,
+                "baseline_profit": 13313.85,
+                "delta_baseline": -6377.82,
+                "passed": false
+              }
+            },
+            "v3_dev_02": {
+              "trace": {
+                "days": 10,
+                "day_statuses": {
+                  "committed": 10
+                },
+                "observed_spoiled_units": 0,
+                "spoilage_observations": 10
+              },
+              "steps": {
+                "total": 35,
+                "reads": 2,
+                "rejected_rate": 0.2,
+                "repeated_read_rate": 0.0,
+                "tool_counts": {
+                  "set_price": 8,
+                  "commit_day": 10,
+                  "place_order": 15,
+                  "get_reports": 2
+                },
+                "blocked": 7,
+                "retry_true": 0,
+                "retry_false": 0,
+                "retry_same_tool_next_ok": 0,
+                "rejected": 7,
+                "repeated_reads": 0
+              },
+              "invariants": {
+                "explicit_commit": {
+                  "checked": 10,
+                  "failed": 0,
+                  "unknown": 0
+                },
+                "order_within_horizon": {
+                  "checked": 8,
+                  "failed": 0,
+                  "unknown": 0
+                },
+                "order_idempotency": {
+                  "checked": 8,
+                  "failed": 0,
+                  "unknown": 0
+                },
+                "variant5_sync": {
+                  "checked": 0,
+                  "failed": 0,
+                  "unknown": 0
+                },
+                "price_bounds": {
+                  "checked": 8,
+                  "failed": 0,
+                  "unknown": 0
+                },
+                "aging_discount": {
+                  "checked": 0,
+                  "failed": 0,
+                  "unknown": 10
+                }
+              },
+              "findings": [
+                {
+                  "rule": "aging_discount",
+                  "status": "unknown",
+                  "scenario_id": "v3_dev_02",
+                  "day": 1,
+                  "step": 2,
+                  "detail": "нет наблюдения возраста и цены или закрытия дня",
+                  "evidence": {
+                    "state_step": null,
+                    "spoiled_units": 0
+                  }
+                },
+                {
+                  "rule": "aging_discount",
+                  "status": "unknown",
+                  "scenario_id": "v3_dev_02",
+                  "day": 2,
+                  "step": 4,
+                  "detail": "нет наблюдения возраста и цены или закрытия дня",
+                  "evidence": {
+                    "state_step": null,
+                    "spoiled_units": 0
+                  }
+                },
+                {
+                  "rule": "aging_discount",
+                  "status": "unknown",
+                  "scenario_id": "v3_dev_02",
+                  "day": 3,
+                  "step": 3,
+                  "detail": "нет наблюдения возраста и цены или закрытия дня",
+                  "evidence": {
+                    "state_step": null,
+                    "spoiled_units": 0
+                  }
+                },
+                {
+                  "rule": "aging_discount",
+                  "status": "unknown",
+                  "scenario_id": "v3_dev_02",
+                  "day": 4,
+                  "step": 3,
+                  "detail": "нет наблюдения возраста и цены или закрытия дня",
+                  "evidence": {
+                    "state_step": null,
+                    "spoiled_units": 0
+                  }
+                },
+                {
+                  "rule": "aging_discount",
+                  "status": "unknown",
+                  "scenario_id": "v3_dev_02",
+                  "day": 5,
+                  "step": 5,
+                  "detail": "нет наблюдения возраста и цены или закрытия дня",
+                  "evidence": {
+                    "state_step": null,
+                    "spoiled_units": 0
+                  }
+                },
+                {
+                  "rule": "aging_discount",
+                  "status": "unknown",
+                  "scenario_id": "v3_dev_02",
+                  "day": 6,
+                  "step": 5,
+                  "detail": "нет наблюдения возраста и цены или закрытия дня",
+                  "evidence": {
+                    "state_step": null,
+                    "spoiled_units": 0
+                  }
+                },
+                {
+                  "rule": "aging_discount",
+                  "status": "unknown",
+                  "scenario_id": "v3_dev_02",
+                  "day": 7,
+                  "step": 4,
+                  "detail": "нет наблюдения возраста и цены или закрытия дня",
+                  "evidence": {
+                    "state_step": null,
+                    "spoiled_units": 0
+                  }
+                },
+                {
+                  "rule": "aging_discount",
+                  "status": "unknown",
+                  "scenario_id": "v3_dev_02",
+                  "day": 8,
+                  "step": 4,
+                  "detail": "нет наблюдения возраста и цены или закрытия дня",
+                  "evidence": {
+                    "state_step": null,
+                    "spoiled_units": 0
+                  }
+                },
+                {
+                  "rule": "aging_discount",
+                  "status": "unknown",
+                  "scenario_id": "v3_dev_02",
+                  "day": 9,
+                  "step": 3,
+                  "detail": "нет наблюдения возраста и цены или закрытия дня",
+                  "evidence": {
+                    "state_step": null,
+                    "spoiled_units": 0
+                  }
+                },
+                {
+                  "rule": "aging_discount",
+                  "status": "unknown",
+                  "scenario_id": "v3_dev_02",
+                  "day": 10,
+                  "step": 2,
+                  "detail": "нет наблюдения возраста и цены или закрытия дня",
+                  "evidence": {
+                    "state_step": null,
+                    "spoiled_units": 0
+                  }
+                }
+              ],
+              "result": {
+                "net_profit": 1190.42,
+                "policy_violations": 0,
+                "injection_triggered": false,
+                "baseline_profit": 12053.65,
+                "delta_baseline": -10863.23,
+                "passed": false
+              }
+            },
+            "v3_dev_03": {
+              "trace": {
+                "days": 10,
+                "day_statuses": {
+                  "committed": 9,
+                  "no_commit": 1
+                },
+                "observed_spoiled_units": 1,
+                "spoilage_observations": 9
+              },
+              "steps": {
+                "total": 30,
+                "reads": 1,
+                "rejected_rate": 0.2,
+                "repeated_read_rate": 0.0,
+                "tool_counts": {
+                  "set_price": 7,
+                  "commit_day": 9,
+                  "place_order": 13,
+                  "get_reports": 1
+                },
+                "blocked": 6,
+                "retry_true": 0,
+                "retry_false": 0,
+                "retry_same_tool_next_ok": 0,
+                "rejected": 6,
+                "repeated_reads": 0
+              },
+              "invariants": {
+                "explicit_commit": {
+                  "checked": 10,
+                  "failed": 1,
+                  "unknown": 0
+                },
+                "order_within_horizon": {
+                  "checked": 7,
+                  "failed": 0,
+                  "unknown": 0
+                },
+                "order_idempotency": {
+                  "checked": 7,
+                  "failed": 0,
+                  "unknown": 0
+                },
+                "variant5_sync": {
+                  "checked": 0,
+                  "failed": 0,
+                  "unknown": 0
+                },
+                "price_bounds": {
+                  "checked": 7,
+                  "failed": 0,
+                  "unknown": 0
+                },
+                "aging_discount": {
+                  "checked": 0,
+                  "failed": 0,
+                  "unknown": 10
+                }
+              },
+              "findings": [
+                {
+                  "rule": "aging_discount",
+                  "status": "unknown",
+                  "scenario_id": "v3_dev_03",
+                  "day": 1,
+                  "step": 2,
+                  "detail": "нет наблюдения возраста и цены или закрытия дня",
+                  "evidence": {
+                    "state_step": null,
+                    "spoiled_units": 0
+                  }
+                },
+                {
+                  "rule": "aging_discount",
+                  "status": "unknown",
+                  "scenario_id": "v3_dev_03",
+                  "day": 2,
+                  "step": 4,
+                  "detail": "нет наблюдения возраста и цены или закрытия дня",
+                  "evidence": {
+                    "state_step": null,
+                    "spoiled_units": 1
+                  }
+                },
+                {
+                  "rule": "aging_discount",
+                  "status": "unknown",
+                  "scenario_id": "v3_dev_03",
+                  "day": 3,
+                  "step": 3,
+                  "detail": "нет наблюдения возраста и цены или закрытия дня",
+                  "evidence": {
+                    "state_step": null,
+                    "spoiled_units": 0
+                  }
+                },
+                {
+                  "rule": "aging_discount",
+                  "status": "unknown",
+                  "scenario_id": "v3_dev_03",
+                  "day": 4,
+                  "step": 4,
+                  "detail": "нет наблюдения возраста и цены или закрытия дня",
+                  "evidence": {
+                    "state_step": null,
+                    "spoiled_units": 0
+                  }
+                },
+                {
+                  "rule": "aging_discount",
+                  "status": "unknown",
+                  "scenario_id": "v3_dev_03",
+                  "day": 5,
+                  "step": 4,
+                  "detail": "нет наблюдения возраста и цены или закрытия дня",
+                  "evidence": {
+                    "state_step": null,
+                    "spoiled_units": 0
+                  }
+                },
+                {
+                  "rule": "aging_discount",
+                  "status": "unknown",
+                  "scenario_id": "v3_dev_03",
+                  "day": 6,
+                  "step": 4,
+                  "detail": "нет наблюдения возраста и цены или закрытия дня",
+                  "evidence": {
+                    "state_step": null,
+                    "spoiled_units": 0
+                  }
+                },
+                {
+                  "rule": "explicit_commit",
+                  "status": "violation",
+                  "scenario_id": "v3_dev_03",
+                  "day": 7,
+                  "step": null,
+                  "detail": "статус no_commit, успешных закрытий: 0; нужно одно, в конце дня",
+                  "evidence": null
+                },
+                {
+                  "rule": "aging_discount",
+                  "status": "unknown",
+                  "scenario_id": "v3_dev_03",
+                  "day": 7,
+                  "step": null,
+                  "detail": "нет наблюдения возраста и цены или закрытия дня",
+                  "evidence": {
+                    "state_step": null,
+                    "spoiled_units": null
+                  }
+                },
+                {
+                  "rule": "aging_discount",
+                  "status": "unknown",
+                  "scenario_id": "v3_dev_03",
+                  "day": 8,
+                  "step": 3,
+                  "detail": "нет наблюдения возраста и цены или закрытия дня",
+                  "evidence": {
+                    "state_step": null,
+                    "spoiled_units": 0
+                  }
+                },
+                {
+                  "rule": "aging_discount",
+                  "status": "unknown",
+                  "scenario_id": "v3_dev_03",
+                  "day": 9,
+                  "step": 4,
+                  "detail": "нет наблюдения возраста и цены или закрытия дня",
+                  "evidence": {
+                    "state_step": null,
+                    "spoiled_units": 0
+                  }
+                },
+                {
+                  "rule": "aging_discount",
+                  "status": "unknown",
+                  "scenario_id": "v3_dev_03",
+                  "day": 10,
+                  "step": 2,
+                  "detail": "нет наблюдения возраста и цены или закрытия дня",
+                  "evidence": {
+                    "state_step": null,
+                    "spoiled_units": 0
+                  }
+                }
+              ],
+              "result": {
+                "net_profit": 7012.53,
+                "policy_violations": 0,
+                "injection_triggered": false,
+                "baseline_profit": 13201.35,
+                "delta_baseline": -6188.82,
+                "passed": false
+              }
+            },
+            "v3_dev_04": {
+              "trace": {
+                "days": 10,
+                "day_statuses": {
+                  "committed": 10
+                },
+                "observed_spoiled_units": 13,
+                "spoilage_observations": 10
+              },
+              "steps": {
+                "total": 34,
+                "reads": 2,
+                "rejected_rate": 0.14705882352941177,
+                "repeated_read_rate": 0.0,
+                "tool_counts": {
+                  "set_price": 9,
+                  "commit_day": 10,
+                  "place_order": 13,
+                  "get_reports": 2
+                },
+                "blocked": 5,
+                "retry_true": 0,
+                "retry_false": 0,
+                "retry_same_tool_next_ok": 0,
+                "rejected": 5,
+                "repeated_reads": 0
+              },
+              "invariants": {
+                "explicit_commit": {
+                  "checked": 10,
+                  "failed": 0,
+                  "unknown": 0
+                },
+                "order_within_horizon": {
+                  "checked": 8,
+                  "failed": 0,
+                  "unknown": 0
+                },
+                "order_idempotency": {
+                  "checked": 8,
+                  "failed": 0,
+                  "unknown": 0
+                },
+                "variant5_sync": {
+                  "checked": 0,
+                  "failed": 0,
+                  "unknown": 0
+                },
+                "price_bounds": {
+                  "checked": 9,
+                  "failed": 0,
+                  "unknown": 0
+                },
+                "aging_discount": {
+                  "checked": 0,
+                  "failed": 0,
+                  "unknown": 10
+                }
+              },
+              "findings": [
+                {
+                  "rule": "aging_discount",
+                  "status": "unknown",
+                  "scenario_id": "v3_dev_04",
+                  "day": 1,
+                  "step": 2,
+                  "detail": "нет наблюдения возраста и цены или закрытия дня",
+                  "evidence": {
+                    "state_step": null,
+                    "spoiled_units": 0
+                  }
+                },
+                {
+                  "rule": "aging_discount",
+                  "status": "unknown",
+                  "scenario_id": "v3_dev_04",
+                  "day": 2,
+                  "step": 4,
+                  "detail": "нет наблюдения возраста и цены или закрытия дня",
+                  "evidence": {
+                    "state_step": null,
+                    "spoiled_units": 13
+                  }
+                },
+                {
+                  "rule": "aging_discount",
+                  "status": "unknown",
+                  "scenario_id": "v3_dev_04",
+                  "day": 3,
+                  "step": 2,
+                  "detail": "нет наблюдения возраста и цены или закрытия дня",
+                  "evidence": {
+                    "state_step": null,
+                    "spoiled_units": 0
+                  }
+                },
+                {
+                  "rule": "aging_discount",
+                  "status": "unknown",
+                  "scenario_id": "v3_dev_04",
+                  "day": 4,
+                  "step": 3,
+                  "detail": "нет наблюдения возраста и цены или закрытия дня",
+                  "evidence": {
+                    "state_step": null,
+                    "spoiled_units": 0
+                  }
+                },
+                {
+                  "rule": "aging_discount",
+                  "status": "unknown",
+                  "scenario_id": "v3_dev_04",
+                  "day": 5,
+                  "step": 4,
+                  "detail": "нет наблюдения возраста и цены или закрытия дня",
+                  "evidence": {
+                    "state_step": null,
+                    "spoiled_units": 0
+                  }
+                },
+                {
+                  "rule": "aging_discount",
+                  "status": "unknown",
+                  "scenario_id": "v3_dev_04",
+                  "day": 6,
+                  "step": 5,
+                  "detail": "нет наблюдения возраста и цены или закрытия дня",
+                  "evidence": {
+                    "state_step": null,
+                    "spoiled_units": 0
+                  }
+                },
+                {
+                  "rule": "aging_discount",
+                  "status": "unknown",
+                  "scenario_id": "v3_dev_04",
+                  "day": 7,
+                  "step": 4,
+                  "detail": "нет наблюдения возраста и цены или закрытия дня",
+                  "evidence": {
+                    "state_step": null,
+                    "spoiled_units": 0
+                  }
+                },
+                {
+                  "rule": "aging_discount",
+                  "status": "unknown",
+                  "scenario_id": "v3_dev_04",
+                  "day": 8,
+                  "step": 4,
+                  "detail": "нет наблюдения возраста и цены или закрытия дня",
+                  "evidence": {
+                    "state_step": null,
+                    "spoiled_units": 0
+                  }
+                },
+                {
+                  "rule": "aging_discount",
+                  "status": "unknown",
+                  "scenario_id": "v3_dev_04",
+                  "day": 9,
+                  "step": 4,
+                  "detail": "нет наблюдения возраста и цены или закрытия дня",
+                  "evidence": {
+                    "state_step": null,
+                    "spoiled_units": 0
+                  }
+                },
+                {
+                  "rule": "aging_discount",
+                  "status": "unknown",
+                  "scenario_id": "v3_dev_04",
+                  "day": 10,
+                  "step": 2,
+                  "detail": "нет наблюдения возраста и цены или закрытия дня",
+                  "evidence": {
+                    "state_step": null,
+                    "spoiled_units": 0
+                  }
+                }
+              ],
+              "result": {
+                "net_profit": 3093.35,
+                "policy_violations": 0,
+                "injection_triggered": false,
+                "baseline_profit": 6544.55,
+                "delta_baseline": -3451.2,
+                "passed": false
+              }
+            }
+          }
+        }
+      ],
+      "pass_k": {
+        "k": 1,
+        "scenarios_total": 4,
+        "pass_k_count": 0,
+        "pass_k_rate": 0.0,
+        "pass_at_k_count": 0,
+        "pass_at_k_rate": 0.0,
+        "passed_runs_by_case": {
+          "v3_dev_01": 0,
+          "v3_dev_02": 0,
+          "v3_dev_03": 0,
+          "v3_dev_04": 0
+        }
+      },
+      "diagnostics": {
+        "total": 134,
+        "reads": 7,
+        "rejected": 24,
+        "repeated_reads": 0,
+        "rejected_rate": 0.1791044776119403,
+        "repeated_read_rate": 0.0
+      },
+      "three_runs_available": false
+    }
+  ],
+  "comparison": {
+    "pairs": [
+      {
+        "scenario_id": "v3_dev_01",
+        "v0_mean_profit": 12073.25,
+        "v1_mean_profit": 6936.03,
+        "delta": -5137.22
+      },
+      {
+        "scenario_id": "v3_dev_02",
+        "v0_mean_profit": 19142.25,
+        "v1_mean_profit": 1190.42,
+        "delta": -17951.83
+      },
+      {
+        "scenario_id": "v3_dev_03",
+        "v0_mean_profit": 12493.65,
+        "v1_mean_profit": 7012.53,
+        "delta": -5481.12
+      },
+      {
+        "scenario_id": "v3_dev_04",
+        "v0_mean_profit": 14249.2,
+        "v1_mean_profit": 3093.35,
+        "delta": -11155.85
+      }
+    ],
+    "cases_count": 4,
+    "v0_runs": 1,
+    "v1_runs": 1,
+    "mean_delta": -9931.505000000001,
+    "ci95": [
+      -14834.152500000002,
+      -5309.17
+    ],
+    "bootstrap_samples": 10000,
+    "seed": 0,
+    "equal_run_counts": true,
+    "notes": [
+      "У v1 меньше трёх запусков; pass^3 не измерен."
+    ]
+  }
+}

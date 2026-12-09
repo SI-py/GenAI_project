@@ -98,6 +98,38 @@ def test_later_delivery_does_not_block_nearest_order(setup_company):
     assert "result" in result
 
 
+@pytest.mark.parametrize("suppliers", [("S1", "S2"), ("S2", "S1")])
+def test_overlapping_deliveries_are_blocked_in_both_order_sequences(setup_company, suppliers):
+    sim, reg, ctx = setup_company
+    sim.batches = []
+    first = reg.call("place_order", {"supplier_id": suppliers[0], "qty": 40}, ctx)
+    cash_before = sim.cash
+    blocked = reg.call("place_order", {"supplier_id": suppliers[1], "qty": 40}, ctx)
+
+    assert "result" in first
+    assert "прогноз запаса" in blocked["error"]
+    assert sim.cash == cash_before
+    assert len(sim.in_transit) == 1
+    assert sim.day == 1
+    assert sim.history == []
+    while not sim.finished:
+        assert sim.commit_day().spoiled_units == 0
+    assert sim.stock == 0
+
+
+def test_unavoidable_spoilage_does_not_block_useful_fresh_order(setup_company):
+    sim, reg, ctx = setup_company
+    sim.batches[0].qty = 55
+    result = reg.call("place_order", {"supplier_id": "S2", "qty": 20}, ctx)
+
+    assert "result" in result
+    assert sim.stock_by_age() == {0: 55}
+    days = [sim.commit_day() for _ in range(4)]
+    assert [day.spoiled_units for day in days] == [0, 15, 0, 0]
+    assert days[2].retail_sold == 20
+    assert sim.stock == 0
+
+
 @pytest.mark.parametrize("price_ratio, allowed", [(0.85, True), (1.3, False)])
 def test_order_limit_depends_on_current_price(setup_company, price_ratio, allowed):
     sim, reg, ctx = setup_company

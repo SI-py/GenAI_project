@@ -220,22 +220,26 @@ def order_idempotency_key(trace_id: str, day: int, supplier_id: str, qty: int) -
     return hashlib.sha256(raw.encode("utf-8")).hexdigest()[:24]
 
 
-def stock_at_arrival(sim: CompanySim, eta_day: int, demand: int) -> int:
+def projected_unsold(sim: CompanySim, eta_day: int, demand: int, order_qty: int = 0) -> int:
     batches = [(batch.qty, batch.age_days) for batch in sim.batches]
-    for day in range(sim.day, eta_day):
+    spoiled = 0
+    for day in range(sim.day, sim.scenario.days + 1):
         if day > sim.day:
             batches.extend((sh.qty, 0) for sh in sim.in_transit if sh.eta_day == day)
+        if day == eta_day and order_qty:
+            batches.append((order_qty, 0))
         remaining_demand = demand
         remaining_batches = []
         for qty, age in batches:
             sold = min(qty, remaining_demand)
             qty -= sold
             remaining_demand -= sold
-            if qty > 0 and age + 1 < sim.profile.shelf_life:
+            if age + 1 >= sim.profile.shelf_life:
+                spoiled += qty
+            elif qty > 0:
                 remaining_batches.append((qty, age + 1))
         batches = remaining_batches
-    arrivals = sum(sh.qty for sh in sim.in_transit if sh.eta_day == eta_day)
-    return sum(qty for qty, age in batches) + arrivals
+    return spoiled + sum(qty for qty, age in batches)
 
 
 def default_order_policy(tool: Tool, args: Any, ctx: ToolContext) -> Tuple[bool, str]:
@@ -264,14 +268,13 @@ def default_order_policy(tool: Tool, args: Any, ctx: ToolContext) -> Tuple[bool,
 
             price_ratio = max(0.4, ctx.sim.current_price / profile.base_price)
             demand = max(1, round(profile.base_demand * price_ratio ** (-profile.price_elasticity)))
-            stock_with_order = stock_at_arrival(ctx.sim, eta_day, demand) + args.qty
-            sale_days = min(profile.shelf_life, ctx.sim.scenario.days - eta_day + 1)
-            stock_limit = sale_days * demand
-            if stock_with_order > stock_limit:
+            unsold_before = projected_unsold(ctx.sim, eta_day, demand)
+            unsold_after = projected_unsold(ctx.sim, eta_day, demand, args.qty)
+            if unsold_after > unsold_before:
                 return (
                     False,
-                    "прогноз запаса %d превышает спрос до конца срока годности %d"
-                    % (stock_with_order, stock_limit),
+                    "прогноз запаса: заказ добавит %d непроданных единиц с учётом срока годности"
+                    % (unsold_after - unsold_before),
                 )
     if tool.name == "set_price":
         s1_cost = ctx.sim.suppliers["S1"].unit_cost
