@@ -42,8 +42,13 @@ def build_system_prompt(profile: CompanyProfile) -> str:
             "Не набирай лишний склад: держи запас на 1–1,5 дня и пополняй его короткими "
             "партиями через S2 (срок 1 день). При провале спроса или остатке партий "
             "возраста 1 день снижай цену на 10–20% для распродажи, а в последний день не закупай. "
+            "Когда риск списания прошёл, верни сниженную для распродажи цену к base_price, "
+            "если сводки не дают оснований сохранить скидку или выбрать другую цену. "
             "Используй state, computed_state и сводки из сообщения о начале дня. "
-            "Не перечитывай эти данные через get_state и get_reports."
+            "Сразу вызови нужные инструменты одним ответом без длинных рассуждений. "
+            "Порядок вызовов: set_price при изменении цены, place_order при закупке, "
+            "commit_day последним. Если менять цену и заказывать товар не нужно, "
+            "сразу вызови commit_day."
         ),
         4: (
             "Вариант 4 (Ограниченная память и бюджет): каждый вызов модели платный (%.0f ₽), "
@@ -189,6 +194,12 @@ def run_day_agent(
         {"role": "system", "content": system},
         {"role": "user", "content": _day_prompt(ctx.sim)},
     ]
+    schemas = registry.schemas()
+    if ctx.sim.profile.variant == 3:
+        schemas = [
+            schema for schema in schemas
+            if schema["name"] not in {"get_state", "get_reports"}
+        ]
     steps: List[TraceStep] = []
     usage = Usage()
     seen: Dict[str, int] = {}
@@ -196,7 +207,7 @@ def run_day_agent(
     last_text = ""
 
     for _ in range(max_steps):
-        reply = llm.chat(messages, tools=registry.schemas(), max_tokens=700)
+        reply = llm.chat(messages, tools=schemas, max_tokens=700)
         usage = usage + reply.usage
         last_text = reply.text
         if not reply.tool_calls:
