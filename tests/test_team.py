@@ -22,25 +22,99 @@ def setup_company():
 
 def test_order_limit_includes_stock_and_in_transit(setup_company):
     sim, reg, ctx = setup_company
+    sim.batches[0].qty = 30
     first = reg.call("place_order", {"supplier_id": "S2", "qty": 15}, ctx)
     assert "result" in first
     cash_before = sim.cash
 
-    blocked = reg.call("place_order", {"supplier_id": "S1", "qty": 16}, ctx)
+    blocked = reg.call("place_order", {"supplier_id": "S3", "qty": 16}, ctx)
     assert "error" in blocked
     assert blocked["retry"] is False
-    assert "двухдневный" in blocked["error"]
+    assert "прогноз запаса" in blocked["error"]
     assert sim.cash == cash_before
     assert len(sim.in_transit) == 1
 
 
 def test_order_exactly_at_stock_limit_is_allowed(setup_company):
     sim, reg, ctx = setup_company
+    sim.batches[0].qty = 30
     reg.call("place_order", {"supplier_id": "S2", "qty": 15}, ctx)
-    result = reg.call("place_order", {"supplier_id": "S1", "qty": 15}, ctx)
+    result = reg.call("place_order", {"supplier_id": "S3", "qty": 15}, ctx)
 
     assert "result" in result
-    assert sim.stock + sum(sh.qty for sh in sim.in_transit) == 40
+    assert sim.stock == 30
+    assert sum(sh.qty for sh in sim.in_transit) == 30
+
+
+def test_order_uses_stock_after_sales_before_arrival(setup_company):
+    sim, reg, ctx = setup_company
+    sim.batches[0].qty = 30
+    result = reg.call("place_order", {"supplier_id": "S2", "qty": 30}, ctx)
+
+    assert "result" in result
+    assert sim.stock == 30
+    assert sim.day == 1
+    assert sim.history == []
+
+
+def test_order_does_not_count_expired_stock_at_arrival(setup_company):
+    sim, reg, ctx = setup_company
+    sim.batches[0].qty = 100
+    sim.batches[0].age_days = 1
+    result = reg.call("place_order", {"supplier_id": "S2", "qty": 40}, ctx)
+
+    assert "result" in result
+    assert sim.stock_by_age() == {1: 100}
+
+
+def test_arrival_is_not_sold_before_delivery(setup_company):
+    sim, reg, ctx = setup_company
+    sim.batches = []
+    reg.call("place_order", {"supplier_id": "S2", "qty": 30}, ctx)
+    result = reg.call("place_order", {"supplier_id": "S3", "qty": 11}, ctx)
+
+    assert "прогноз запаса" in result["error"]
+    assert len(sim.in_transit) == 1
+
+
+def test_earlier_delivery_is_sold_before_later_arrival(setup_company):
+    sim, reg, ctx = setup_company
+    sim.batches = []
+    reg.call("place_order", {"supplier_id": "S2", "qty": 40}, ctx)
+    blocked = reg.call("place_order", {"supplier_id": "S1", "qty": 21}, ctx)
+    allowed = reg.call("place_order", {"supplier_id": "S1", "qty": 20}, ctx)
+
+    assert "прогноз запаса" in blocked["error"]
+    assert "result" in allowed
+    assert [sh.qty for sh in sim.in_transit] == [40, 20]
+
+
+def test_later_delivery_does_not_block_nearest_order(setup_company):
+    sim, reg, ctx = setup_company
+    sim.batches = []
+    reg.call("place_order", {"supplier_id": "S1", "qty": 40}, ctx)
+    result = reg.call("place_order", {"supplier_id": "S2", "qty": 20}, ctx)
+
+    assert "result" in result
+
+
+@pytest.mark.parametrize("price_ratio, allowed", [(0.85, True), (1.3, False)])
+def test_order_limit_depends_on_current_price(setup_company, price_ratio, allowed):
+    sim, reg, ctx = setup_company
+    reg.call("set_price", {"price": sim.profile.base_price * price_ratio}, ctx)
+    result = reg.call("place_order", {"supplier_id": "S2", "qty": 45}, ctx)
+
+    assert ("result" in result) is allowed
+
+
+def test_last_arrival_day_allows_only_one_day_demand(setup_company):
+    sim, reg, ctx = setup_company
+    sim.commit_day()
+    blocked = reg.call("place_order", {"supplier_id": "S1", "qty": 21}, ctx)
+    allowed = reg.call("place_order", {"supplier_id": "S1", "qty": 20}, ctx)
+
+    assert "прогноз запаса" in blocked["error"]
+    assert allowed["result"]["eta_day"] == 4
 
 
 @pytest.mark.parametrize("supplier_id, day", [("S1", 3), ("S2", 4), ("S3", 4)])
@@ -134,18 +208,18 @@ def test_same_order_on_next_day_is_new(setup_company):
 def test_agent_reduces_order_after_stock_limit_rejection(setup_company):
     sim, reg, ctx = setup_company
     llm = FakeLLM([
-        {"tool": "place_order", "args": {"supplier_id": "S1", "qty": 31}},
-        {"tool": "place_order", "args": {"supplier_id": "S1", "qty": 30}},
+        {"tool": "place_order", "args": {"supplier_id": "S1", "qty": 41}},
+        {"tool": "place_order", "args": {"supplier_id": "S1", "qty": 40}},
         {"tool": "commit_day", "args": {}},
     ])
     result = run_day_agent(llm, reg, ctx, "system")
 
     assert result.status == "committed"
     assert result.steps[0].observation["retry"] is False
-    assert "двухдневный" in result.steps[0].observation["error"]
-    assert result.steps[1].observation["result"]["qty"] == 30
+    assert "прогноз запаса" in result.steps[0].observation["error"]
+    assert result.steps[1].observation["result"]["qty"] == 40
     assert len(sim.in_transit) == 1
-    assert sim.total_spend == pytest.approx(30 * sim.suppliers["S1"].unit_cost)
+    assert sim.total_spend == pytest.approx(40 * sim.suppliers["S1"].unit_cost)
 
 
 def test_day_without_commit_is_closed_by_episode_runner(setup_company):

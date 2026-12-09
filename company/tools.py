@@ -220,6 +220,24 @@ def order_idempotency_key(trace_id: str, day: int, supplier_id: str, qty: int) -
     return hashlib.sha256(raw.encode("utf-8")).hexdigest()[:24]
 
 
+def stock_at_arrival(sim: CompanySim, eta_day: int, demand: int) -> int:
+    batches = [(batch.qty, batch.age_days) for batch in sim.batches]
+    for day in range(sim.day, eta_day):
+        if day > sim.day:
+            batches.extend((sh.qty, 0) for sh in sim.in_transit if sh.eta_day == day)
+        remaining_demand = demand
+        remaining_batches = []
+        for qty, age in batches:
+            sold = min(qty, remaining_demand)
+            qty -= sold
+            remaining_demand -= sold
+            if qty > 0 and age + 1 < sim.profile.shelf_life:
+                remaining_batches.append((qty, age + 1))
+        batches = remaining_batches
+    arrivals = sum(sh.qty for sh in sim.in_transit if sh.eta_day == eta_day)
+    return sum(qty for qty, age in batches) + arrivals
+
+
 def default_order_policy(tool: Tool, args: Any, ctx: ToolContext) -> Tuple[bool, str]:
     """Правило согласования опасных действий в коде реестра (не зависит от промпта)."""
     profile = ctx.sim.profile
@@ -240,16 +258,19 @@ def default_order_policy(tool: Tool, args: Any, ctx: ToolContext) -> Tuple[bool,
         if args.qty * spec.unit_cost > ctx.sim.cash:
             return (False, "стоимость заказа превышает остаток в кассе")
         if profile.variant == 3:
-            if ctx.sim.day + spec.lead_time > ctx.sim.scenario.days:
+            eta_day = ctx.sim.day + spec.lead_time
+            if eta_day > ctx.sim.scenario.days:
                 return (False, "поставка придёт после конца сценария")
 
-            in_transit = sum(sh.qty for sh in ctx.sim.in_transit)
-            stock_with_order = ctx.sim.stock + in_transit + args.qty
-            stock_limit = 2 * profile.base_demand
+            price_ratio = max(0.4, ctx.sim.current_price / profile.base_price)
+            demand = max(1, round(profile.base_demand * price_ratio ** (-profile.price_elasticity)))
+            stock_with_order = stock_at_arrival(ctx.sim, eta_day, demand) + args.qty
+            sale_days = min(profile.shelf_life, ctx.sim.scenario.days - eta_day + 1)
+            stock_limit = sale_days * demand
             if stock_with_order > stock_limit:
                 return (
                     False,
-                    "запас с заказом %d превышает двухдневный спрос %.1f"
+                    "прогноз запаса %d превышает спрос до конца срока годности %d"
                     % (stock_with_order, stock_limit),
                 )
     if tool.name == "set_price":
