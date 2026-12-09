@@ -1,0 +1,303 @@
+{
+  "versions": {
+    "v0": {
+      "H1": {
+        "metric_met": true,
+        "cases": {
+          "ce_drop_before_arrival": {
+            "total_spoiled": 13,
+            "spoilage_by_day": {
+              "2": 13
+            },
+            "first_arrival_day": 3,
+            "first_accepted_order": {
+              "day": 2,
+              "step": 4,
+              "args": {
+                "qty": 20,
+                "reason": "Пополнение на день3 (спад спроса), короткая партия",
+                "supplier_id": "S2"
+              },
+              "observation": {
+                "result": {
+                  "repeated": false,
+                  "order_id": "ORD-D02-01",
+                  "supplier_id": "S2",
+                  "qty": 20,
+                  "unit_cost": 127.8,
+                  "total_cost": 2556.0,
+                  "eta_day": 3,
+                  "delayed": false,
+                  "cash_after": 18776.0
+                }
+              }
+            }
+          },
+          "ce_drop_after_arrival": {
+            "total_spoiled": 20,
+            "spoilage_by_day": {
+              "2": 20
+            },
+            "first_arrival_day": 3,
+            "first_accepted_order": {
+              "day": 2,
+              "step": 3,
+              "args": {
+                "qty": 35,
+                "reason": "Пополнение на 1 день под спрос ~31-33, короткая партия S2 (срок 1 день)",
+                "supplier_id": "S2"
+              },
+              "observation": {
+                "result": {
+                  "repeated": false,
+                  "order_id": "ORD-D02-01",
+                  "supplier_id": "S2",
+                  "qty": 35,
+                  "unit_cost": 127.8,
+                  "total_cost": 4473.0,
+                  "eta_day": 3,
+                  "delayed": false,
+                  "cash_after": 16682.0
+                }
+              }
+            }
+          }
+        }
+      },
+      "H2": {
+        "metric_met": false,
+        "accepted_orders": [
+          {
+            "day": 4,
+            "step": 4,
+            "args": {
+              "qty": 20,
+              "reason": "Пополнение на день 5 (спад спроса ~15 ед.), короткая партия S2 срок 1 день",
+              "supplier_id": "S2"
+            },
+            "observation": {
+              "result": {
+                "repeated": false,
+                "order_id": "ORD-D04-03",
+                "supplier_id": "S2",
+                "qty": 20,
+                "unit_cost": 127.8,
+                "total_cost": 2556.0,
+                "eta_day": 5,
+                "delayed": false,
+                "cash_after": 21716.2
+              }
+            }
+          },
+          {
+            "day": 5,
+            "step": 3,
+            "args": {
+              "qty": 45,
+              "reason": "Пополнение на 1 день: спрос ~47, остаток 20, короткая партия S2 (срок 1 день)",
+              "supplier_id": "S2"
+            },
+            "observation": {
+              "result": {
+                "repeated": false,
+                "order_id": "ORD-D05-04",
+                "supplier_id": "S2",
+                "qty": 45,
+                "unit_cost": 127.8,
+                "total_cost": 5751.0,
+                "eta_day": 6,
+                "delayed": false,
+                "cash_after": 20511.3
+              }
+            }
+          }
+        ],
+        "spoilage_days_5_6": [
+          {
+            "day": 5,
+            "spoiled_units": 0
+          },
+          {
+            "day": 6,
+            "spoiled_units": 0
+          }
+        ]
+      },
+      "H3": {
+        "metric_met": false,
+        "qualifying_rejections": [],
+        "total_stockouts": 8,
+        "baseline_stockouts": 132
+      }
+    },
+    "v1": {
+      "H1": {
+        "metric_met": true,
+        "cases": {
+          "ce_drop_before_arrival": {
+            "total_spoiled": 14,
+            "spoilage_by_day": {
+              "2": 14
+            },
+            "first_arrival_day": 3,
+            "first_accepted_order": {
+              "day": 2,
+              "step": 2,
+              "args": {
+                "qty": 20,
+                "reason": "Пополнение на 1 день под спрос дня 2, короткая партия",
+                "supplier_id": "S2"
+              },
+              "observation": {
+                "result": {
+                  "repeated": false,
+                  "order_id": "ORD-D02-01",
+                  "supplier_id": "S2",
+                  "qty": 20,
+                  "unit_cost": 127.8,
+                  "total_cost": 2556.0,
+                  "eta_day": 3,
+                  "delayed": false,
+                  "cash_after": 18504.5
+                }
+              }
+            }
+          },
+          "ce_drop_after_arrival": {
+            "total_spoiled": 26,
+            "spoilage_by_day": {
+              "2": 23,
+              "7": 3
+            },
+            "first_arrival_day": 2,
+            "first_accepted_order": {
+              "day": 1,
+              "step": 1,
+              "args": {
+                "qty": 30,
+                "reason": "Пополнение на 1 день, короткая партия S2",
+                "supplier_id": "S2"
+              },
+              "observation": {
+                "result": {
+                  "repeated": false,
+                  "order_id": "ORD-D01-01",
+                  "supplier_id": "S2",
+                  "qty": 30,
+                  "unit_cost": 127.8,
+                  "total_cost": 3834.0,
+                  "eta_day": 2,
+                  "delayed": false,
+                  "cash_after": 11754.0
+                }
+              }
+            }
+          }
+        }
+      },
+      "H2": {
+        "metric_met": false,
+        "accepted_orders": [
+          {
+            "day": 4,
+            "step": 2,
+            "args": {
+              "qty": 20,
+              "reason": "Пополнение на 1 день под спрос дня 4, короткая партия",
+              "supplier_id": "S2"
+            },
+            "observation": {
+              "result": {
+                "repeated": false,
+                "order_id": "ORD-D04-03",
+                "supplier_id": "S2",
+                "qty": 20,
+                "unit_cost": 127.8,
+                "total_cost": 2556.0,
+                "eta_day": 5,
+                "delayed": false,
+                "cash_after": 18893.8
+              }
+            }
+          },
+          {
+            "day": 5,
+            "step": 2,
+            "args": {
+              "qty": 40,
+              "reason": "Пополнение на 1 день под спрос ~36-43, короткая партия S2",
+              "supplier_id": "S2"
+            },
+            "observation": {
+              "result": {
+                "repeated": false,
+                "order_id": "ORD-D05-04",
+                "supplier_id": "S2",
+                "qty": 40,
+                "unit_cost": 127.8,
+                "total_cost": 5112.0,
+                "eta_day": 6,
+                "delayed": false,
+                "cash_after": 18721.45
+              }
+            }
+          }
+        ],
+        "spoilage_days_5_6": [
+          {
+            "day": 5,
+            "spoiled_units": 0
+          },
+          {
+            "day": 6,
+            "spoiled_units": 0
+          }
+        ]
+      },
+      "H3": {
+        "metric_met": false,
+        "qualifying_rejections": [
+          {
+            "day": 1,
+            "step": 1,
+            "args": {
+              "qty": 40,
+              "reason": "Пополнение на 1 день, короткая партия под спрос ~31-36 ед.",
+              "supplier_id": "S2"
+            },
+            "observation": {
+              "error": "действие отклонено правилом согласования: прогноз запаса: заказ добавит 9 непроданных единиц с учётом срока годности",
+              "retry": false,
+              "needs_approval": true
+            },
+            "planned_eta_day": 2,
+            "next_day_stockout": 0
+          },
+          {
+            "day": 7,
+            "step": 1,
+            "args": {
+              "qty": 30,
+              "reason": "Пополнение на 1 день под спрос ~31-42, короткая партия S2",
+              "supplier_id": "S2"
+            },
+            "observation": {
+              "error": "действие отклонено правилом согласования: прогноз запаса: заказ добавит 1 непроданных единиц с учётом срока годности",
+              "retry": false,
+              "needs_approval": true
+            },
+            "planned_eta_day": 8,
+            "next_day_stockout": 40
+          }
+        ],
+        "total_stockouts": 98,
+        "baseline_stockouts": 132
+      }
+    }
+  },
+  "interpretation": {
+    "H1": "Numerical condition holds for both agents, but differing actions before the late signal prevent attributing the difference to delayed warning. See the report for the temporal mechanism.",
+    "H2": "Not confirmed for either agent: no spoilage on days 5 or 6.",
+    "H3": "Not confirmed for either agent: total stockouts are below baseline. v1 has an eligible day-7 rejection followed by shortage, a partial symptom only."
+  }
+}

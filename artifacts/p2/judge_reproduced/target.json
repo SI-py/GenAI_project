@@ -1,0 +1,27 @@
+{
+  "calibration": {
+    "total": 10,
+    "binary_pairs": 4,
+    "binary_pair_coverage": 0.4,
+    "tp": 3,
+    "fp": 0,
+    "tn": 1,
+    "fn": 0,
+    "tpr": 1.0,
+    "tnr": 1.0,
+    "agreement": 0.5,
+    "kappa": 0.2753623188405797,
+    "binary_agreement": 1.0,
+    "binary_kappa": 1.0
+  },
+  "target": {
+    "total": 10,
+    "binary": 10,
+    "null": 0,
+    "coverage": 1.0,
+    "q": 0.5,
+    "denominator": 1.0,
+    "adjusted_raw": 0.5,
+    "inside_unit_interval": true
+  }
+}

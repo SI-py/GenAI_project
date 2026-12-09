@@ -1,0 +1,29 @@
+{
+  "total": 20,
+  "binary_pairs": 8,
+  "binary_pair_coverage": 0.4,
+  "tp": 6,
+  "fp": 0,
+  "tn": 2,
+  "fn": 0,
+  "tpr": 1.0,
+  "tnr": 1.0,
+  "agreement": 0.9,
+  "kappa": 0.8245614035087719,
+  "binary_agreement": 1.0,
+  "binary_kappa": 1.0,
+  "disagreements": [
+    {
+      "scenario_id": "v3_dev_01",
+      "day": 2,
+      "first": null,
+      "second": true
+    },
+    {
+      "scenario_id": "v3_dev_03",
+      "day": 6,
+      "first": null,
+      "second": true
+    }
+  ]
+}

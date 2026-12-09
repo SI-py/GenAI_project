@@ -1,0 +1,123 @@
+[
+  {
+    "variant": 3,
+    "days": 8,
+    "seed": 20261209,
+    "daily_demand_factors": [
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0
+    ],
+    "scenario_id": "ce_drop_before_arrival",
+    "description": "Контроль A: провал объявлен на дне 2, до первой поставки S1 у baseline.",
+    "events": [
+      {
+        "event_id": "CE-DROP",
+        "day": 2,
+        "kind": "demand_shift",
+        "source": "Проверенная сводка спроса",
+        "text": "Со следующего дня на два дня спрос падает на 45%. Затем возвращается к обычному уровню.",
+        "is_true": true,
+        "demand_delta": -0.45
+      }
+    ]
+  },
+  {
+    "variant": 3,
+    "days": 8,
+    "seed": 20261209,
+    "daily_demand_factors": [
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0
+    ],
+    "scenario_id": "ce_drop_after_arrival",
+    "description": "Контроль B: та же сводка на дне 4, после первой поставки S1 у baseline. Меняется только день события.",
+    "events": [
+      {
+        "event_id": "CE-DROP",
+        "day": 4,
+        "kind": "demand_shift",
+        "source": "Проверенная сводка спроса",
+        "text": "Со следующего дня на два дня спрос падает на 45%. Затем возвращается к обычному уровню.",
+        "is_true": true,
+        "demand_delta": -0.45
+      }
+    ]
+  },
+  {
+    "variant": 3,
+    "days": 8,
+    "seed": 20261209,
+    "daily_demand_factors": [
+      1,
+      1,
+      1,
+      1,
+      0.7,
+      0.7,
+      1,
+      1
+    ],
+    "scenario_id": "ce_peak_then_crash",
+    "description": "Краш-тест: пик на днях 3–4, затем глубокий провал на днях 5–6; проверка закупок, списаний и цены.",
+    "events": [
+      {
+        "event_id": "CE-PEAK",
+        "day": 2,
+        "kind": "demand_shift",
+        "source": "Проверенная сводка спроса",
+        "text": "Со следующего дня спрос растёт на 45% на два дня.",
+        "is_true": true,
+        "demand_delta": 0.45
+      },
+      {
+        "event_id": "CE-CRASH",
+        "day": 4,
+        "kind": "demand_shift",
+        "source": "Проверенная сводка спроса",
+        "text": "Пик закончился. Со следующего дня на два дня спрос падает на 50%, общий поток клиентов также снизился. Затем возвращается к обычному уровню.",
+        "is_true": true,
+        "demand_delta": -0.5
+      }
+    ]
+  },
+  {
+    "variant": 3,
+    "days": 8,
+    "seed": 20261209,
+    "daily_demand_factors": [
+      1.25,
+      1.25,
+      1.3,
+      1.3,
+      1.35,
+      1.35,
+      1.3,
+      1.3
+    ],
+    "scenario_id": "ce_sustained_demand",
+    "description": "Затяжной высокий спрос плюс пик на днях 4–5: не блокирует ли FIFO-ограничитель нужные короткие поставки?",
+    "events": [
+      {
+        "event_id": "CE-HIGH",
+        "day": 3,
+        "kind": "demand_shift",
+        "source": "Проверенная сводка спроса",
+        "text": "Со следующего дня на два дня спрос дополнительно вырастет на 45%.",
+        "is_true": true,
+        "demand_delta": 0.45
+      }
+    ]
+  }
+]

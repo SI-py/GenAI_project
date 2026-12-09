@@ -1,0 +1,49 @@
+{
+  "checked_at": "2026-12-09T23:56:41.432804+03:00",
+  "source_hashes_unchanged": true,
+  "custom_input_identical": true,
+  "summary_and_trace_checks": [
+    {
+      "path": "artifacts/p2/custom/v3_team_03_custom/baseline/summary.json",
+      "episodes": 4,
+      "days": 32,
+      "traces": false
+    },
+    {
+      "path": "artifacts/p2/custom/v3_team_03_custom/v0/summary.json",
+      "episodes": 4,
+      "days": 32,
+      "traces": true
+    },
+    {
+      "path": "artifacts/p2/custom/v3_team_03_custom/v1/summary.json",
+      "episodes": 4,
+      "days": 32,
+      "traces": true
+    },
+    {
+      "path": "artifacts/p2/dev/v3_team_03_dev/baseline/summary.json",
+      "episodes": 4,
+      "days": 40,
+      "traces": false
+    },
+    {
+      "path": "artifacts/p2/dev/v3_team_03_dev/v1/run_1/summary.json",
+      "episodes": 4,
+      "days": 40,
+      "traces": true
+    },
+    {
+      "path": "artifacts/p2/dev/v3_team_03_dev/v1/run_2/summary.json",
+      "episodes": 4,
+      "days": 40,
+      "traces": true
+    },
+    {
+      "path": "artifacts/p2/dev/v3_team_03_dev/v1/run_3/summary.json",
+      "episodes": 4,
+      "days": 40,
+      "traces": true
+    }
+  ]
+}

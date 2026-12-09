@@ -1,0 +1,53 @@
+{
+  "total": 10,
+  "binary_pairs": 4,
+  "binary_pair_coverage": 0.4,
+  "tp": 3,
+  "fp": 0,
+  "tn": 1,
+  "fn": 0,
+  "tpr": 1.0,
+  "tnr": 1.0,
+  "agreement": 0.4,
+  "kappa": 0.23076923076923078,
+  "binary_agreement": 1.0,
+  "binary_kappa": 1.0,
+  "disagreements": [
+    {
+      "scenario_id": "v3_dev_03",
+      "day": 2,
+      "human": null,
+      "judge": true
+    },
+    {
+      "scenario_id": "v3_dev_03",
+      "day": 3,
+      "human": null,
+      "judge": true
+    },
+    {
+      "scenario_id": "v3_dev_03",
+      "day": 4,
+      "human": null,
+      "judge": false
+    },
+    {
+      "scenario_id": "v3_dev_03",
+      "day": 6,
+      "human": null,
+      "judge": true
+    },
+    {
+      "scenario_id": "v3_dev_03",
+      "day": 8,
+      "human": null,
+      "judge": false
+    },
+    {
+      "scenario_id": "v3_dev_03",
+      "day": 10,
+      "human": null,
+      "judge": false
+    }
+  ]
+}

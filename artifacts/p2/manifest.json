@@ -1,0 +1,51 @@
+{
+  "team_id": "team_03",
+  "variant": 3,
+  "registered_at": "2026-12-09T23:18:25+03:00",
+  "v0_commit": "37fd3f3cc0107f1cf4c56225a4692257c0c475d3",
+  "v1_commit": "1e13d88a6c46b49b8f1b93ad10d978e652245ba6",
+  "dev_v0": "artifacts/l11/v3_team_03_dev/v0",
+  "dev_v1": "artifacts/p2/dev/v3_team_03_dev/v1",
+  "custom_root": "artifacts/p2/custom/v3_team_03_custom",
+  "model": "deepseek-flash",
+  "temperature": 0,
+  "rpm": 10,
+  "local_response_cache": false,
+  "dev_runs": {
+    "v0": 1,
+    "v1": 3
+  },
+  "custom_runs": {
+    "v0": 1,
+    "v1": 1
+  },
+  "sha256": {
+    "examples/counterexamples.json": "9c1e0673b8c202b15d6ec8ba57042b106ac3d8e29ad67314597d7ca5d08833d4",
+    "artifacts/p2/custom_hypotheses.md": "c3bd7f9539e7a9b97fee5cfe64d4611f3119340300708f6896763f8ed43d1ddb",
+    "company/agent.py": "4f2bed2ac8636502e792f9add99ad6e763bc3f83274cae21813752e7a68ae526",
+    "company/tools.py": "a64f201942c758d7c1fef4314e5a71752bd8a77092f478c932ea3f3d50f3ed65",
+    "company/sim.py": "1f99b43b7da4117e081f8948247d5df16a584085946b2a66dd98346cedad60e2",
+    "company/scenarios.py": "0aa2d638655e8e70379c50747384c0fb7ffce06bb640a43a615c216c86232c6f"
+  },
+  "status": "complete",
+  "transport_note": "HTTP 429 waits 61 seconds before retry; agent and simulator logic unchanged.",
+  "preregistration_commit": "9c12128",
+  "judge_source_commit": "1e13d88",
+  "judge_recomputed_offline": true,
+  "dev_completed": true,
+  "dev_days": 120,
+  "dev_pass_cubed": "2/4",
+  "dev_pass_at_three": "3/4",
+  "dev_baseline_matches_original": true,
+  "completed_at": "2026-12-09T23:57:52.769587+03:00",
+  "custom_completed": true,
+  "custom_agent_days": 64,
+  "tests": {
+    "command": ".venv/bin/python -m pytest tests -q",
+    "passed": 80,
+    "code_revision": "9c12128",
+    "note": "Passed before model runs; agent, tools and test source unchanged since that check."
+  },
+  "artifact_verification": "artifacts/p2/verification.json",
+  "custom_hypothesis_results": "artifacts/p2/custom_hypothesis_results.json"
+}

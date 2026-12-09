@@ -1,0 +1,54 @@
+{
+  "target_command": [
+    ".venv/bin/python",
+    "tools/judge_traces.py",
+    "artifacts/p2/judge/target_days.jsonl",
+    "--recorded",
+    "artifacts/p2/judge/target_judge_v0.jsonl",
+    "--calibration-run",
+    "artifacts/p2/judge/dev_blind_days.jsonl",
+    "--calibration",
+    "artifacts/p2/judge/calibration_reference.jsonl",
+    "--calibration-recorded",
+    "artifacts/p2/judge/calibration_judge_v0.jsonl",
+    "--json"
+  ],
+  "comparison_commands": {
+    "human_agreement": [
+      ".venv/bin/python",
+      "tools/judge_traces.py",
+      "artifacts/p2/judge/dev_blind_days.jsonl",
+      "--human-pair",
+      "artifacts/p2/judge/annotator_1.jsonl",
+      "artifacts/p2/judge/annotator_2.jsonl",
+      "--json"
+    ],
+    "calibration_v0": [
+      ".venv/bin/python",
+      "tools/judge_traces.py",
+      "artifacts/p2/judge/dev_blind_days.jsonl",
+      "--compare-labels",
+      "artifacts/p2/judge/calibration_reference.jsonl",
+      "artifacts/p2/judge/calibration_judge_v0.jsonl",
+      "--json"
+    ],
+    "holdout_v0": [
+      ".venv/bin/python",
+      "tools/judge_traces.py",
+      "artifacts/p2/judge/dev_blind_days.jsonl",
+      "--compare-labels",
+      "artifacts/p2/judge/holdout_reference.jsonl",
+      "artifacts/p2/judge/holdout_judge_v0.jsonl",
+      "--json"
+    ],
+    "holdout_v1": [
+      ".venv/bin/python",
+      "tools/judge_traces.py",
+      "artifacts/p2/judge/dev_blind_days.jsonl",
+      "--compare-labels",
+      "artifacts/p2/judge/holdout_reference.jsonl",
+      "artifacts/p2/judge/holdout_judge_v1.jsonl",
+      "--json"
+    ]
+  }
+}
