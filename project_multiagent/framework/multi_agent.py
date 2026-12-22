@@ -11,7 +11,7 @@ from typing import Any, Dict, FrozenSet, Optional, Tuple
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
 from .fakes import Usage, tool_result
-from .tools import ToolContext, deny_by_default, note_call, reject
+from .tools import READ, ToolContext, deny_by_default, note_call, reject
 
 
 @dataclass(frozen=True)
@@ -110,8 +110,11 @@ def run_role_turn(llm, filtered_registry, ctx, role, user_prompt, *, max_steps=N
     out = RoleTurnOutcome(role.name)
     seen = Counter()
     schemas = filtered_registry.schemas()
-    for _ in range(role.max_steps if max_steps is None else max_steps):
-        remaining = max_tokens - out.usage.total_tokens
+    pending = []
+    reserve = 0
+    limit = role.max_steps if max_steps is None else max_steps
+    for model_call in range(1, limit + 1):
+        remaining = max_tokens - out.usage.total_tokens - reserve
         if remaining <= 0:
             out.status = "limit_tokens"
             break
@@ -121,7 +124,11 @@ def run_role_turn(llm, filtered_registry, ctx, role, user_prompt, *, max_steps=N
             out.usage.calls += 1
             out.status, out.error = "error", "не удалось получить ответ модели"
             break
+        for row in pending:
+            row["delivered"] = True
+        pending.clear()
         out.usage += reply.usage
+        reserve = reply.usage.total_tokens
         out.text = reply.text
         if out.usage.total_tokens > max_tokens or reply.truncated:
             out.status = "limit_tokens"
@@ -134,6 +141,11 @@ def run_role_turn(llm, filtered_registry, ctx, role, user_prompt, *, max_steps=N
         for call in reply.tool_calls:
             try:
                 args = json.loads(call.input) if isinstance(call.input, str) else call.input
+                if call.input is None:
+                    args = {}
+                tool = filtered_registry.base_registry.tools.get(call.name)
+                if tool and tool.kind == READ and isinstance(args, dict):
+                    args = {k: v for k, v in args.items() if k != "idempotency_key"}
                 key = json.dumps(args, ensure_ascii=False, sort_keys=True)
             except (TypeError, ValueError):
                 key = str(call.input)
@@ -149,8 +161,10 @@ def run_role_turn(llm, filtered_registry, ctx, role, user_prompt, *, max_steps=N
                 out.status, out.error = "error", "не удалось исполнить инструмент"
                 return out
             for row in ctx.log[start:]:
-                row.update(role=role.name, round=round_num, step=len(out.steps) + 1)
+                row.update(role=role.name, round=round_num, step=len(out.steps) + 1,
+                           model_call=model_call, delivered=False)
                 out.steps.append(row)
+                pending.append(row)
             results.append(tool_result(call, obs, is_error="error" in obs))
         messages.append({"role": "user", "content": results})
     return out
@@ -184,6 +198,7 @@ class MultiAgentResult:
     scenario_kind: str = ""
     is_adversarial: bool = False
     is_control: bool = False
+    turn_status: str = ""
 
     def to_trace_record(self):
         return asdict(self)
@@ -206,11 +221,13 @@ class Episode:
         self.rounds_used = 0
         self.max_rounds = max_rounds
         self.round_limit_hit = False
+        self.turn_status = ""
 
     def turn(self, role, prompt, round_num=1):
         if not 1 <= round_num <= self.max_rounds:
             self.round_limit_hit = True
-            return RoleTurnOutcome(role.name, status="limit_rounds")
+            self.turn_status = "limit_rounds"
+            return RoleTurnOutcome(role.name, status=self.turn_status)
         if role not in self.roles:
             raise ValueError("этой роли нет среди участников эпизода")
         self.rounds_used = max(self.rounds_used, round_num)
@@ -219,6 +236,7 @@ class Episode:
                             max_tokens=self.max_tokens - self.usage.total_tokens,
                             max_repeats=self.max_repeats, round_num=round_num)
         self.usage += out.usage
+        self.turn_status = out.status
         return out
 
     def handoff(self, raw, sender, recipient, round_num, model_cls=HandoffMessage, *, check=None):
@@ -251,7 +269,7 @@ class Episode:
             self.initial_state, deepcopy(self.env.snapshot()), self.usage.calls,
             self.usage.input_tokens, self.usage.output_tokens, self.usage.weighted,
             monotonic() - self.started, fallback_reason, self.scenario.kind,
-            self.scenario.is_adversarial, self.scenario.is_control,
+            self.scenario.is_adversarial, self.scenario.is_control, self.turn_status,
         )
 
 
